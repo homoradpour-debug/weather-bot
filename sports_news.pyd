@@ -1,1 +1,113 @@
+import os
+import random
+import time
+import requests
+import xml.etree.ElementTree as ET
+import re
+
+BOT_TOKEN = "bot166621:f3210f93-57a6-4692-97bc-e13fb48269fb"
+CHAT_ID = "Loop_Store_Shop"
+LAST_TITLE_FILE = "last_sport_news.txt"
+
+# پیام‌های کوتاه ارزشی و ورزشی
+SPORTS_TIPS = [
+    "ورزش ضامن سلامتی، نشاط و طول عمر است. 🏃‍♂️",
+    "تلاش امروزت، قدرت و استقامت فردای توست. 💪",
+    "ورزش روحیه رقابت سالم، همبستگی و اخلاق‌مداری را پرورش می‌دهد. 🏅",
+    "تداوم و نظم در تمرین، کلید اصلی رسیدن به اوج است. ⏳",
+    "عقل سالم در بدن سالم است؛ روزت را با تحرک و شادابی آغاز کن! 🌿",
+    "قهرمانان واقعی در سختی‌ها شکست می‌خورند اما هرگز تسلیم نمی‌شوند. 🥊",
+    "بزرگ‌ترین رقیب تو، دیروزِ خودت است؛ هر روز قوی‌تر شو! 🚀"
+]
+
+def clean_html(text):
+    if not text:
+        return ""
+    clean = re.compile('<.*?>')
+    return re.sub(clean, '', text).strip()
+
+def get_latest_news():
+    # فیدهای RSS اخبار معتبر ورزشی
+    rss_urls = [
+        "https://www.varzesh3.com/rss/all",
+        "https://www.tasnimnews.com/fa/rss/feed/0/8/0/%D9%88%D8%B1%D8%B2%D8%B4%DB%8C"
+    ]
+    
+    headers = {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"
+    }
+
+    for url in rss_urls:
+        try:
+            res = requests.get(url, headers=headers, timeout=20)
+            if res.status_code == 200:
+                root = ET.fromstring(res.content)
+                for item in root.findall(".//item"):
+                    title = clean_html(item.find("title").text) if item.find("title") is not None else ""
+                    desc = clean_html(item.find("description").text) if item.find("description") is not None else ""
+                    
+                    if title:
+                        return title, desc
+        except Exception as e:
+            print(f"خطا در خواندن {url}: {e}")
+            continue
+            
+    return None, None
+
+def send_news():
+    title, desc = get_latest_news()
+    if not title:
+        print("هیچ خبری پیدا نشد.")
+        return
+
+    # بررسی تکراری نبودن خبر با خبر قبلی
+    last_title = ""
+    if os.path.exists(LAST_TITLE_FILE):
+        try:
+            with open(LAST_TITLE_FILE, "r", encoding="utf-8") as f:
+                last_title = f.read().strip()
+        except:
+            pass
+
+    if title == last_title:
+        print("این خبر قبلاً ارسال شده و خبر جدیدتری هنوز نیامده است.")
+        return
+
+    sports_tip = random.choice(SPORTS_TIPS)
+    short_desc = (desc[:280] + "...") if len(desc) > 280 else desc
+
+    message = f"⚽️ تازه‌ترین رویداد ورزشی:\n\n🔸 {title}\n\n"
+    if short_desc:
+        message += f"🔹 {short_desc}\n\n"
+
+    message += (
+        f"━━━━━━━━━━━━━━━\n"
+        f"💡 پیام ورزشی:\n"
+        f"« {sports_tip} »\n\n"
+        f"🆔 @{CHAT_ID}"
+    )
+
+    url = f"https://eitaayar.ir/api/{BOT_TOKEN}/sendMessage"
+    payload = {
+        "chat_id": CHAT_ID,
+        "text": message
+    }
+    headers = {"User-Agent": "Mozilla/5.0"}
+
+    print("در حال ارسال خبر ورزشی به ایتا...")
+    for attempt in range(1, 4):
+        try:
+            res = requests.post(url, json=payload, headers=headers, timeout=60)
+            print(f"وضعیت: {res.status_code} | متن پاسخ: {res.text}")
+            if res.status_code == 200:
+                print("✅ خبر با موفقیت ارسال شد.")
+                with open(LAST_TITLE_FILE, "w", encoding="utf-8") as f:
+                    f.write(title)
+                break
+        except Exception as e:
+            print(f"خطا در ارسال: {e}")
+        time.sleep(5)
+
+if __name__ == "__main__":
+    send_news()
 
