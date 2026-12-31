@@ -1,48 +1,41 @@
-import datetime
+import os
 import random
 import requests
-import jdatetime
 
-TOKEN = "bot166621:f3210f93-57a6-4692-97bc-e13fb48269fb"
-CHAT_ID = "@Romantic_with_you"
+BOT_TOKEN = os.getenv("EITAA_BOT_TOKEN")
+CHAT_ID = os.getenv("EITAA_CHAT_ID")
 
-quotes = [
-    "هر روز یک شروع جدیده، امروز رو فوق‌العاده بساز! ✨",
-    "رویاهات تاریخ انقضا ندارن، نفس عمیق بکش و پرقدرت ادامه بده. 🚀",
-    "تغییرات بزرگ با قدم‌های کوچک و پیوسته ساخته می‌شن. 💪",
-    "امروز فرصتیه که دیروز آرزوش رو داشتی؛ پرانرژی باش! ☀️",
-    "موفقیت یعنی تکرار لجوجانه کارهای درست. 🌟"
+QUOTES = [
+    "«موفقیت اتفاقی نیست؛ نتیجه پشتکار، یادگیری از خطاها و شروع دوباره است.»",
+    "«کوچک‌ترین قدم رو به جلو، از بزرگ‌ترین تصمیم‌هایی که فقط در فکر می‌مانند بهتر است.»",
+    "«هر روز یک شروع تازه است؛ امروز کد بهتری نسبت به دیروز بنویس!»",
+    "«تفاوت افراد موفق با دیگران، ادامه دادن درست در جایی است که بقیه متوقف می‌شوند.»",
+    "«به فرآیند اعتماد کن؛ تلاش‌های امروزت نتایج فردای تو را رقم می‌زند.»"
 ]
 
-shamsi_now = jdatetime.datetime.now()
-miladi_now = datetime.datetime.now()
+def send_daily_message():
+    selected_quote = random.choice(QUOTES)
 
-weekdays_fa = ["دوشنبه", "سه‌شنبه", "چهارشنبه", "پنج‌شنبه", "جمعه", "شنبه", "یک‌شنبه"]
-day_name = weekdays_fa[miladi_now.weekday()]
+    message_text = f"""┌─────────────────────────┐
+    ☀️ انرژی مثبت امروز
+└─────────────────────────┘
 
-selected_quote = random.choice(quotes)
+✨ {selected_quote}
 
-msg = f"""🌸 صبح بخیر! روزت پر از انرژی و اتفاق‌های خوب 🌸
+☕️ یک فنجان قهوه، چند خط کد تمیز و اراده‌ای محکم برای ساختن بهترین‌ها.
 
-🗓 امروز: {day_name}
-📅 تاریخ شمسی: {shamsi_now.strftime('%Y/%m/%d')}
-📆 تاریخ میلادی: {miladi_now.strftime('%Y-%m-%d')}
+🚀 امروزت رو عالی بساز!
+──────────────
+⚙️ @Loop_Store_Shop"""
 
-💡 انگیزه امروز:
-« {selected_quote} »
+    url = f"https://eitaayar.ir/api/{BOT_TOKEN}/sendMessage"
+    payload = {
+        "chat_id": CHAT_ID,
+        "text": message_text
+    }
 
-روز فوق‌العاده‌ای داشته باشی! ✨
-"""
+    response = requests.post(url, data=payload)
+    print("Response:", response.text)
 
-url = f"https://eitaayar.ir/api/{TOKEN}/sendMessage"
-data = {
-    "chat_id": CHAT_ID,
-    "text": msg
-}
-
-try:
-    res = requests.post(url, json=data, timeout=15)
-    print("Status:", res.status_code)
-    print("Response:", res.text)
-except Exception as e:
-    print("Error:", e)
+if __name__ == "__main__":
+    send_daily_message()
