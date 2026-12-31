@@ -2,9 +2,9 @@ name: Send Daily Calendar
 
 on:
   schedule:
-    # ساعت ۳:۳۰ بامداد به وقت جهانی (UTC) = ۷:۰۰ صبح به وقت ایران
+    # ساعت ۳:۳۰ بامداد جهانی = ۷:۰۰ صبح به وقت ایران
     - cron: '30 3 * * *'
-  workflow_dispatch: # برای تست دستی با زدن یک دکمه
+  workflow_dispatch:
 
 jobs:
   run-calendar:
