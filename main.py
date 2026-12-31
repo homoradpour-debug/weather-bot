@@ -1,26 +1,48 @@
-name: Send Daily Calendar
+import datetime
+import random
+import requests
+import jdatetime
 
-on:
-  schedule:
-    # ساعت ۳:۳۰ بامداد جهانی = ۷:۰۰ صبح به وقت ایران
-    - cron: '30 3 * * *'
-  workflow_dispatch:
+TOKEN = "bot166621:f3210f93-57a6-4692-97bc-e13fb48269fb"
+CHAT_ID = "@Romantic_with_you"
 
-jobs:
-  run-calendar:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout Code
-        uses: actions/checkout@v4
+quotes = [
+    "هر روز یک شروع جدیده، امروز رو فوق‌العاده بساز! ✨",
+    "رویاهات تاریخ انقضا ندارن، نفس عمیق بکش و پرقدرت ادامه بده. 🚀",
+    "تغییرات بزرگ با قدم‌های کوچک و پیوسته ساخته می‌شن. 💪",
+    "امروز فرصتیه که دیروز آرزوش رو داشتی؛ پرانرژی باش! ☀️",
+    "موفقیت یعنی تکرار لجوجانه کارهای درست. 🌟"
+]
 
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.10'
+shamsi_now = jdatetime.datetime.now()
+miladi_now = datetime.datetime.now()
 
-      - name: Install Dependencies
-        run: |
-          pip install requests jdatetime
+weekdays_fa = ["دوشنبه", "سه‌شنبه", "چهارشنبه", "پنج‌شنبه", "جمعه", "شنبه", "یک‌شنبه"]
+day_name = weekdays_fa[miladi_now.weekday()]
 
-      - name: Run Calendar Script
-        run: python main.py
+selected_quote = random.choice(quotes)
+
+msg = f"""🌸 صبح بخیر! روزت پر از انرژی و اتفاق‌های خوب 🌸
+
+🗓 امروز: {day_name}
+📅 تاریخ شمسی: {shamsi_now.strftime('%Y/%m/%d')}
+📆 تاریخ میلادی: {miladi_now.strftime('%Y-%m-%d')}
+
+💡 انگیزه امروز:
+« {selected_quote} »
+
+روز فوق‌العاده‌ای داشته باشی! ✨
+"""
+
+url = f"https://eitaayar.ir/api/{TOKEN}/sendMessage"
+data = {
+    "chat_id": CHAT_ID,
+    "text": msg
+}
+
+try:
+    res = requests.post(url, json=data, timeout=15)
+    print("Status:", res.status_code)
+    print("Response:", res.text)
+except Exception as e:
+    print("Error:", e)
