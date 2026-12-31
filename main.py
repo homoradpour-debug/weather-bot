@@ -1,56 +1,55 @@
+import os
 import random
+import time
 import requests
 
-# اطلاعات اختصاصی ربات و کانال
-TOKEN = "bot166621:f3210f93-57a6-4692-97bc-e13fb48269fb"
+EITAA_TOKEN = "bot166621:f3210f93-57a6-4692-97bc-e13fb48269fb"
 CHAT_ID = "LoopStoreShop"
 
 QUOTES = [
-    {
-        "text": "موفقیت مجموعه‌ای از تلاش‌های کوچک است که هر روز به‌طور مداوم تکرار می‌شوند.",
-        "author": "رابرت کالیر"
-    },
-    {
-        "text": "بهترین زمان برای کاشت یک درخت ۲۰ سال پیش بود، دومین زمان مناسب همین الان است.",
-        "author": "ضرب‌المثل چینی"
-    },
-    {
-        "text": "سخت‌کوشی مهم است، اما استمرار و باور به هدف، تفاوت اصلی را رقم می‌زند.",
-        "author": "استیو جابز"
-    },
-    {
-        "text": "رویاهایت را بساز، وگرنه فرد دیگری تو را برای ساختن رویاهایش استخدام خواهد کرد.",
-        "author": "فراه گری"
-    },
-    {
-        "text": "تنها راه انجام کارهای بزرگ این است که کاری را که انجام می‌دهید عاشقانه دوست داشته باشید.",
-        "author": "استیو جابز"
-    }
+    "موفقیت مجموعه‌ای از تلاش‌های کوچک است که هر روز تکرار می‌شوند. 🌱",
+    "کد خوب، مثل بهترین جوک‌ها، نیازی به توضیح نداره! 💻✨",
+    "امروز رو بساز؛ آینده در دستان کدهاییه که امروز می‌زنی! 🚀",
+    "مشکلات فرصت‌هایی هستند در لباس مبدل؛ خطای برنامه هم یک فرصت یادگیریه! 💡",
+    "بزرگ‌ترین ریسک، ریسک نکردن است. رویاهات رو به واقعیت تبدیل کن! 🎯",
+    "قدم‌های کوچک امروز، موفقیت‌های بزرگ فردا رو رقم می‌زنن. ☀️",
+    "تلاش مداوم کلید باز کردن تمام درهای بسته‌ست. پرانرژی ادامه بده! ☕"
 ]
 
 def send_quote():
     quote = random.choice(QUOTES)
+    
+    text = f"""╭───  ✨ <b>انرژی مثبت امروز</b> ✨ ───╮
+│
+│  « {quote} »
+│
+│  ☕️ روزت رو پرانرژی و هدفمند شروع کن!
+╰────────────────────────╯
+⚙️ @{CHAT_ID}"""
 
-    message = (
-        "🌿 <b>نقل‌قول و انگیزه روز</b>\n\n"
-        f"<i>«{quote['text']}»</i>\n\n"
-        f"✍️ <b>{quote['author']}</b>\n"
-        "─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─\n"
-        "⚙️ @ScriptKade"
-    )
-
-    url = f"https://eitaayar.ir/api/{TOKEN}/sendMessage"
+    url = f"https://eitaayar.ir/api/{EITAA_TOKEN}/sendMessage"
     payload = {
-        "chat_id": CHAT_ID,
-        "text": message,
-        "parse_mode": "html"
+        'chat_id': CHAT_ID,
+        'text': text,
+        'parse_mode': 'html'
+    }
+    headers = {
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)'
     }
 
-    try:
-        response = requests.post(url, json=payload, timeout=20)
-        print("Response:", response.status_code, response.text)
-    except Exception as e:
-        print("Error sending message:", e)
+    # ۳ بار تلاش برای ارسال با تایم‌اوت بالا
+    for attempt in range(1, 4):
+        try:
+            print(f"تلاش شماره {attempt} برای ارسال...")
+            response = requests.post(url, json=payload, headers=headers, timeout=60)
+            print("Response:", response.status_code, response.text)
+            if response.status_code == 200:
+                print("پیام با موفقیت ارسال شد!")
+                break
+        except Exception as e:
+            print(f"خطا در تلاش {attempt}: {e}")
+            if attempt < 3:
+                time.sleep(5)
 
 if __name__ == "__main__":
     send_quote()
