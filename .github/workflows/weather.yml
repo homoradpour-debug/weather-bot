@@ -1,9 +1,8 @@
-name: Send Weather Report
+name: Send Daily Quote to Eitaa
 
 on:
   schedule:
-    - cron: '30 3 * * *'
-    - cron: '30 14 * * *'
+    - cron: '0 5 * * *'
   workflow_dispatch:
 
 jobs:
@@ -19,8 +18,11 @@ jobs:
           python-version: '3.10'
 
       - name: Install dependencies
-        run: pip install requests
+        run: |
+          pip install requests
 
       - name: Run script
+        env:
+          EITAA_BOT_TOKEN: ${{ secrets.EITAA_BOT_TOKEN }}
+          EITAA_CHAT_ID: ${{ secrets.EITAA_CHAT_ID }}
         run: python main.py
-        
